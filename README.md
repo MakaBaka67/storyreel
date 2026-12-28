@@ -239,9 +239,9 @@ New caption styles, languages, voice engines and platform presets are very welco
 
 - [@AAD0098](https://github.com/AAD0098): SRT export, caption highlighting and presets, voice preview, top text, ElevenLabs narration, localization and docs
 - [@ShahadatTest](https://github.com/ShahadatTest): input validation, clearer errors, JSON output for `voices`, German and Spanish demo stories
-- [@osamaPY](https://github.com/osamaPY): missing `--music` and `--bg` files are reported before rendering
+- [@osamaPY](https://github.com/osamaPY): missing `--music` and `--bg` files are reported before rendering, and invalid numbers are rejected
 - [@GodBoii](https://github.com/GodBoii): caption position option
-- [@Ayushsingh0002](https://github.com/Ayushsingh0002): seeded background clip selection
+- [@Ayushsingh0002](https://github.com/Ayushsingh0002): seeded background clip selection, install hint for YouTube upload
 
 ## License
 
