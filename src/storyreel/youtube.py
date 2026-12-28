@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+_MISSING_EXTRA = 'YouTube upload needs extra packages: pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"'
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 TOKEN = Path.home() / ".storyreel" / "youtube-token.json"
 
@@ -19,9 +20,7 @@ def _credentials(client_secret: Path):  # type: ignore[no-untyped-def]
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
     except ImportError as e:
-        raise RuntimeError(
-            'YouTube upload needs extra packages: pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"'
-        ) from e
+        raise RuntimeError(_MISSING_EXTRA) from e
     creds = None
     if TOKEN.exists():
         creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES)
@@ -47,8 +46,11 @@ def upload(
     category_id: str = "24",  # Entertainment
 ) -> str:
     """Uploads the video and returns its URL."""
-    from googleapiclient.discovery import build
-    from googleapiclient.http import MediaFileUpload
+    try:
+        from googleapiclient.discovery import build
+        from googleapiclient.http import MediaFileUpload
+    except ImportError as e:
+        raise RuntimeError(_MISSING_EXTRA) from e
 
     if privacy not in ("private", "unlisted", "public"):
         raise ValueError("privacy must be private, unlisted or public")

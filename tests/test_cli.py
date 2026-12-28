@@ -298,3 +298,11 @@ def test_a_turkish_story_without_lang_gets_a_hint(tmp_path, capsys, extra, hinte
 
     assert main(["make", str(story), "--tts", "silent", "--size", "90x160", "--out", str(tmp_path / "out"), *extra]) == 0
     assert ("--lang tr" in capsys.readouterr().err) is hinted
+
+
+def test_upload_youtube_missing_extra(monkeypatch, capsys, tmp_path):
+    monkeypatch.delenv("STORYREEL_DEBUG", raising=False)
+    monkeypatch.setitem(sys.modules, "googleapiclient.discovery", None)
+
+    assert entry(["upload-youtube", str(tmp_path / "clip.mp4")]) == 1
+    assert 'pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"' in capsys.readouterr().err

@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `upload-youtube` now shows how to install the YouTube extra when the Google API client is missing.
 - Stories with Russian, Arabic, Hindi and other non-Latin titles get their own file names instead of all being `story.mp4`.
 - A picture given to `--bg` or `--bg-bottom` made the render run without ever finishing; it is now held for the whole video.
 - `--rate -5%` works with a space, `--rate 15` means `+15%`, and other values are explained before rendering.
