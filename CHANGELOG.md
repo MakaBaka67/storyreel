@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `upload-youtube` asks you to sign in again when the saved sign-in has expired, and reports a missing video before opening the browser.
+- `auto` and `write` accept replies with line breaks inside the story, remove Markdown from them, and explain broken replies and unreachable servers.
 - `upload-youtube` now shows how to install the YouTube extra when the Google API client is missing.
 - Stories with Russian, Arabic, Hindi and other non-Latin titles get their own file names instead of all being `story.mp4`.
 - A picture given to `--bg` or `--bg-bottom` made the render run without ever finishing; it is now held for the whole video.

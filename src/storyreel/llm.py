@@ -8,7 +8,7 @@ import re
 import urllib.error
 import urllib.request
 
-from .story import Story, _tags
+from .story import Story, _tags, clean_text
 
 LANG_NAMES = {"tr": "Turkish", "en": "English", "de": "German", "es": "Spanish", "fr": "French", "pt": "Portuguese", "it": "Italian"}
 
@@ -40,6 +40,8 @@ def _post(url: str, headers: dict[str, str], body: dict) -> dict:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         raise LLMError(f"{url} returned {e.code}: {e.read().decode(errors='replace')[:500]}") from None
+    except urllib.error.URLError as e:
+        raise LLMError(f"could not reach {url} ({e.reason}). If it is a local server such as Ollama, is it running?") from None
 
 
 def complete(prompt: str, provider: str | None = None, model: str | None = None) -> str:
@@ -82,18 +84,22 @@ def parse_json_reply(text: str) -> dict:
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end <= start:
         raise LLMError(f"The model did not return JSON: {text[:200]!r}")
-    return json.loads(text[start : end + 1])
+    try:
+        # strict=False: local models often put real line breaks inside the story string.
+        return json.loads(text[start : end + 1], strict=False)
+    except json.JSONDecodeError as exc:
+        raise LLMError(f"The model returned broken JSON ({exc.msg}). Try again, or pick another model with --model.") from exc
 
 
 def write_story(topic: str, lang: str = "en", words: int = 220, provider: str | None = None, model: str | None = None) -> Story:
     reply = complete(PROMPT.format(topic=topic, lang=LANG_NAMES.get(lang, lang), words=words), provider, model)
     data = parse_json_reply(reply)
-    body = str(data.get("story") or data.get("body") or "").strip()
+    body = clean_text(str(data.get("story") or data.get("body") or ""))
     if not body:
         raise LLMError("The model returned an empty story.")
     return Story(
-        title=str(data.get("title", topic)).strip(),
-        hook=str(data.get("hook", "")).strip(),
+        title=clean_text(str(data.get("title", topic))),
+        hook=clean_text(str(data.get("hook", ""))),
         body=body,
         hashtags=_tags(data.get("hashtags", [])),
         lang=lang,

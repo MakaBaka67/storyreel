@@ -16,6 +16,7 @@ TOKEN = Path.home() / ".storyreel" / "youtube-token.json"
 
 def _credentials(client_secret: Path):  # type: ignore[no-untyped-def]
     try:
+        from google.auth.exceptions import RefreshError
         from google.auth.transport.requests import Request
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
@@ -25,7 +26,11 @@ def _credentials(client_secret: Path):  # type: ignore[no-untyped-def]
     if TOKEN.exists():
         creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES)
     if creds and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
+        try:
+            creds.refresh(Request())
+        except RefreshError:
+            # Revoked, or expired: an OAuth app still in "Testing" gets sign-ins that last 7 days. Sign in again.
+            creds = None
     if not creds or not creds.valid:
         if not client_secret.exists():
             raise RuntimeError(f"{client_secret} not found. Create a Desktop OAuth client in Google Cloud Console and download it.")
@@ -54,6 +59,8 @@ def upload(
 
     if privacy not in ("private", "unlisted", "public"):
         raise ValueError("privacy must be private, unlisted or public")
+    if not Path(video).is_file():  # before the browser sign-in, not after it
+        raise RuntimeError(f"video not found: {video}")
     yt = build("youtube", "v3", credentials=_credentials(Path(client_secret)))
     body = {
         "snippet": {"title": title[:100], "description": description[:5000], "tags": (tags or [])[:30], "categoryId": category_id},
